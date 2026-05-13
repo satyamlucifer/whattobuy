@@ -1,6 +1,6 @@
 import { getProductType, ProductInput, ProductRecommendation, ProductTypeConfig } from './products';
 import { getProvider, ProviderName } from './ai';
-import { googleSearch } from './search';
+import { googleSearchMulti } from './search';
 
 export interface RecommendArgs {
   productType?: string;
@@ -46,16 +46,16 @@ function defaultSanitize(raw: any, idx: number): ProductRecommendation {
 export async function recommend(args: RecommendArgs): Promise<RecommendResult> {
   const type = getProductType(args.productType);
   const provider = getProvider(args.provider);
+  const { answers, locale } = args.input;
 
-  // Live search context (best-effort; never blocks the call)
-  let searchContext: string | undefined;
-  const query = type.buildSearchQuery(args.input.answers, args.input.locale);
-  if (query) {
-    const ctx = await googleSearch(query);
-    if (ctx) searchContext = ctx;
-  }
+  // Multi-angle parallel search — reviews + prices, with 2.5s hard cap each
+  const baseQuery = type.buildSearchQuery(answers, locale) ?? `best ${type.label} 2026`;
+  const countryStr = locale.country || '';
+  const reviewQuery = `${baseQuery} expert review rating 2026`;
+  const priceQuery  = `${baseQuery} price buy ${countryStr} 2026`;
+  const searchContext = await googleSearchMulti([reviewQuery, priceQuery]);
 
-  const prompt = type.buildPrompt({ ...args.input, searchContext });
+  const prompt = type.buildPrompt({ ...args.input, searchContext: searchContext ?? undefined });
   const raw = await provider.generate({ prompt, schema: type.responseSchema });
   const recommendations = sanitizeAll(type, raw);
 

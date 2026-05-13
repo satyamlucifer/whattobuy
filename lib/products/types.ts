@@ -36,7 +36,9 @@ export interface EditorPick {
   initial: string;
   color: string;
   name: string;
-  tag?: string;
+  tag?: string;      // badge label e.g. "Best Value", "Flagship"
+  why?: string;      // one-line editorial note e.g. "Unbeatable camera for the price"
+  price?: string;    // display price e.g. "$799" or "₹45,000"
 }
 
 export interface FAQ {

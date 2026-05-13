@@ -11,6 +11,7 @@ import { LOCALES, Locale, detectLocale } from '@/lib/locales';
 import { getT } from '@/lib/i18n';
 import { getRecommendations, getFallbackRecommendations } from '@/lib/api';
 import { getProductType } from '@/lib/products';
+import { getStoredTheme, saveTheme, applyTheme, type Theme } from '@/lib/theme';
 
 type Stage = 'welcome' | 'quizstart' | 'quiz' | 'thinking' | 'results';
 
@@ -18,6 +19,11 @@ export default function ProductFlow({ productId }: { productId: string }) {
   const product = getProductType(productId);
   const [locale, setLocale] = useState<Locale>(LOCALES['US']);
   useEffect(() => { setLocale(LOCALES[detectLocale()]); }, []);
+  useEffect(() => {
+    const stored = getStoredTheme();
+    setTheme(stored);
+    applyTheme(stored);
+  }, []);
   const [lang] = useState('en');
   const T = getT(lang);
 
@@ -26,23 +32,22 @@ export default function ProductFlow({ productId }: { productId: string }) {
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [step, setStep] = useState(0);
   const [phones, setPhones] = useState<any[] | null>(null);
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState<Theme>('light');
 
   const [phonesReady, setPhonesReady] = useState(false);
   const [thinkingDone, setThinkingDone] = useState(false);
 
-  const questions = product.buildQuestions(locale);
-
-  useEffect(() => {
-    if (theme === 'midnight') document.documentElement.setAttribute('data-theme', 'midnight');
-    else document.documentElement.removeAttribute('data-theme');
-  }, [theme]);
+  const questions = product.buildQuestions(locale).filter(q => q.kind !== 'chips-toward-away');
 
   useEffect(() => {
     if (phonesReady && thinkingDone && stage === 'thinking') setStage('results');
   }, [phonesReady, thinkingDone, stage]);
 
-  const onThemeToggle = () => setTheme(t => t === 'midnight' ? 'light' : 'midnight');
+  const onThemeToggle = () => setTheme(t => {
+    const next: Theme = t === 'midnight' ? 'light' : 'midnight';
+    saveTheme(next);
+    return next;
+  });
   const onStart = () => setStage('quizstart');
   const onStartQuiz = () => setStage('quiz');
 

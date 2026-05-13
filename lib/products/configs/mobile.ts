@@ -86,13 +86,13 @@ export const mobileConfig = defineProduct({
       ],
     }),
     cardsQuestion({
-      id: 'size', overline: '04 — In the hand',
-      title: ['How does it feel ', ['in your palm?', 'em']],
-      sub: "Bigger screens mean more pixels — and a phone you can't quite reach one-handed.",
+      id: 'size', overline: '04 — Screen size',
+      title: ['How ', ['big', 'em'], ' should the screen be?'],
+      sub: "Larger = more screen space. Smaller = easier to use one-handed.",
       options: [
-        { v: 'compact', title: 'Compact', sub: 'Around 6.1". Reachable.', meta: '≤ 6.2 IN' },
-        { v: 'balanced', title: 'Balanced', sub: 'Around 6.5". The popular middle.', meta: '6.3 – 6.7 IN' },
-        { v: 'large', title: 'Large', sub: '6.8"+. Movie-screen real estate.', meta: '≥ 6.7 IN' },
+        { v: 'compact', title: 'Compact', sub: 'One-hand friendly. ~6.1"', meta: 'UP TO 6.2"', visual: 'compact' },
+        { v: 'balanced', title: 'Standard', sub: 'Most popular size. ~6.4–6.6"', meta: '6.3 – 6.7"', visual: 'balanced' },
+        { v: 'large', title: 'Big screen', sub: 'Max display area. 6.8"+', meta: '6.8" AND UP', visual: 'large' },
       ],
     }),
     ratingQuestion({
@@ -112,16 +112,16 @@ export const mobileConfig = defineProduct({
   ],
   topPicks: {
     IN: [
-      { initial: 'R', color: '#ff6900', name: 'Redmi Note 13 5G', tag: 'Budget' },
-      { initial: 'N', color: '#1a1a1a', name: 'Nothing Phone (2a)', tag: 'Mid' },
-      { initial: 'O', color: '#cc0000', name: 'OnePlus 12R', tag: 'Premium' },
-      { initial: 'P', color: '#1a73e8', name: 'Pixel 9 Pro', tag: 'Flagship' },
+      { initial: 'R', color: '#ff6900', name: 'Redmi Note 13 5G', tag: 'Best Budget', why: 'AMOLED + 5G for under ₹18k', price: '₹17,999' },
+      { initial: 'N', color: '#1a1a1a', name: 'Nothing Phone (2a)', tag: 'Best Mid-range', why: 'Glyph + clean OS + solid camera', price: '₹25,999' },
+      { initial: 'O', color: '#cc0000', name: 'OnePlus 12R', tag: 'Best Performance', why: 'Snapdragon 8 Gen 2 + 100W charging', price: '₹39,999' },
+      { initial: 'P', color: '#1a73e8', name: 'Pixel 9 Pro', tag: 'Best Camera', why: "Google's AI camera magic at its peak", price: '₹99,999' },
     ],
     default: [
-      { initial: 'S', color: '#1428a0', name: 'Galaxy S25', tag: 'Premium' },
-      { initial: 'G', color: '#1a73e8', name: 'Pixel 9', tag: 'Mid' },
-      { initial: 'O', color: '#cc0000', name: 'OnePlus 13', tag: 'Performance' },
-      { initial: 'A', color: '#1d1d1f', name: 'iPhone 16 Pro', tag: 'Flagship' },
+      { initial: 'S', color: '#1428a0', name: 'Galaxy S25', tag: 'Best Android', why: 'Snapdragon 8 Elite in a svelte body', price: '$799' },
+      { initial: 'G', color: '#1a73e8', name: 'Pixel 9', tag: 'Best Camera Value', why: 'Google AI smarts without flagship price', price: '$699' },
+      { initial: 'O', color: '#cc0000', name: 'OnePlus 13', tag: 'Best Battery', why: '6000 mAh + 100W = never low', price: '$899' },
+      { initial: 'A', color: '#1d1d1f', name: 'iPhone 16 Pro', tag: 'Best iPhone', why: 'A18 Pro chip + Camera Control button', price: '$999' },
     ],
   },
   faqs: {

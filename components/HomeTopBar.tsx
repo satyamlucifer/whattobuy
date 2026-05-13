@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { productsByCategory } from '@/lib/products';
+import { getStoredTheme, saveTheme, applyTheme, type Theme } from '@/lib/theme';
 
 function HomeDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const groups = productsByCategory();
@@ -57,12 +58,13 @@ function HomeDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export default function HomeTopBar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    if (theme === 'midnight') document.documentElement.setAttribute('data-theme', 'midnight');
-    else document.documentElement.removeAttribute('data-theme');
-  }, [theme]);
+    const stored = getStoredTheme();
+    setTheme(stored);
+    applyTheme(stored);
+  }, []);
 
   return (
     <>
@@ -87,7 +89,11 @@ export default function HomeTopBar() {
         <div className="meta">
           <button
             className="theme-toggle"
-            onClick={() => setTheme(t => t === 'midnight' ? 'light' : 'midnight')}
+            onClick={() => setTheme(t => {
+              const next: Theme = t === 'midnight' ? 'light' : 'midnight';
+              saveTheme(next);
+              return next;
+            })}
             aria-label={theme === 'midnight' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
             {theme === 'midnight' ? '◐' : '◑'}

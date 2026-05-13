@@ -35,6 +35,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}>
+      {/* Inline script prevents flash of wrong theme before React hydrates */}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('wtb-theme');if(t==='midnight')document.documentElement.setAttribute('data-theme','midnight')}catch(e){}` }} />
+      </head>
       <body>{children}</body>
     </html>
   );

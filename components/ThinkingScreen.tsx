@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { I18nStrings } from '@/lib/i18n';
 import type { ProductTypeConfig } from '@/lib/products';
 
-export default function ThinkingScreen({ name, onDone, T, phonesReady, product, durationMs = 6000 }: {
+export default function ThinkingScreen({ name, onDone, T, phonesReady, product, durationMs = 3500 }: {
   name: string;
   onDone?: () => void;
   T: I18nStrings;

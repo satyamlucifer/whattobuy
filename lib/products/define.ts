@@ -58,7 +58,7 @@ export function chipsMultiQuestion(opts: { id: string; overline: string; title: 
   };
 }
 
-export function cardsQuestion(opts: { id: string; overline: string; title: any; sub: any; options: { v: string; title: string; sub: string; meta?: string }[]; cols?: number }): Question {
+export function cardsQuestion(opts: { id: string; overline: string; title: any; sub: any; options: { v: string; title: string; sub: string; meta?: string; visual?: string }[]; cols?: number }): Question {
   return {
     id: opts.id,
     overline: opts.overline,
@@ -92,7 +92,7 @@ function fmtAnswers(answers: Record<string, any>): string {
       if (Array.isArray(v)) return `- ${k}: ${v.length ? v.join(', ') : 'None'}`;
       if (v && typeof v === 'object') {
         const toward = Object.keys(v).filter(x => v[x] === 1);
-        const away   = Object.keys(v).filter(x => v[x] === -1);
+        const away = Object.keys(v).filter(x => v[x] === -1);
         if (toward.length || away.length) return `- ${k}: toward [${toward.join(', ') || 'none'}], away [${away.join(', ') || 'none'}]`;
         return `- ${k}: ${JSON.stringify(v)}`;
       }
@@ -200,32 +200,40 @@ export function defineProduct(opts: DefineProductOptions): ProductTypeConfig {
     const budgetStr = budget
       ? `${locale.currency} ${Number(budget).toLocaleString()}${budgetUSD ? ` (~USD $${budgetUSD.toLocaleString()})` : ''}`
       : 'Not specified';
+    const budgetFloor = budget ? Math.round(budget * 0.70) : null;
+    const budgetCeil  = budget ? Math.round(budget * 1.25) : null;
     const budgetRange = budget
-      ? `${locale.currency} ${Math.round(budget * 0.80).toLocaleString()} – ${locale.currency} ${Math.round(budget * 1.15).toLocaleString()}`
+      ? `${locale.currency} ${budgetFloor!.toLocaleString()} – ${locale.currency} ${budgetCeil!.toLocaleString()} (user target: ${locale.currency} ${Number(budget).toLocaleString()})`
       : 'near the stated budget';
     const brand = answers['brand'] ?? {};
     const toward = Object.keys(brand).filter((k) => brand[k] === 1);
-    const away   = Object.keys(brand).filter((k) => brand[k] === -1);
-    const ctx = searchContext ? `\n## Live search context\n${searchContext}\n` : '';
+    const away = Object.keys(brand).filter((k) => brand[k] === -1);
+    const ctx = searchContext ? `\n## Live search context (use for current prices & ratings)\n${searchContext}\n` : '';
+
+    const amazonTld = ({ IN: 'in', GB: 'co.uk', AU: 'com.au', EU: 'de', US: 'com', CA: 'ca' } as Record<string, string>)[locale.code] || 'com';
 
     return `${opts.promptIntro} Recommend exactly 3 ${opts.pluralLabel.toLowerCase()} for this user.
 
 ## User: ${name}
 - Country: ${locale.country}
-- Budget: ${budgetStr}
+- Target budget: ${budgetStr}
 ${fmtAnswers(answers)}
-- Preferred brands: ${toward.join(', ') || 'None'}
-- Excluded brands: ${away.join(', ') || 'None'}
+- Preferred brands: ${toward.length ? toward.join(', ') : 'No preference'}
+- Excluded brands: ${away.length ? away.join(', ') : 'None'}
 ${ctx}
 ## Rules
-- Real ${opts.pluralLabel.toLowerCase()} available today (2025/2026).
-- Respect brand exclusions and budget.
-- All 3 picks priced within ${budgetRange}. If exclusions make budget impossible, explain in reasoning that budget had to flex.
-- Rank by best overall fit — #1 strongest match, not most expensive.
-- image_url: short manufacturer URL only (no googleusercontent, no CDN proxies). Use "" if none.
-- amazon_url: amazon search URL for the model.
-- Match %: #1 → 88–98, #2 → 78–90, #3 → 70–85.
-- Specs must include all fields: ${specKeys.join(', ')}.${opts.rulesExtra ? '\n' + opts.rulesExtra : ''}`;
+- RECENCY: Only recommend models launched in 2024 or 2025. No older generations. If a 2026 model is widely available, prefer it.
+- BUDGET: Aim for the target budget. Acceptable range: ${budgetRange}. Do NOT recommend products significantly outside this range. Excluded brands must not appear.
+- RANKING: #1 = best overall fit for this specific user's answers (not always the most expensive).
+- PRICING: price_usd = current street price USD. price_local = price in ${locale.currency} (rate ≈ 1 USD = ${rate.toFixed(0)} ${locale.currency}). Use search context prices where available.
+- amazon_url: https://www.amazon.${amazonTld}/s?k={url-encoded model name}.
+- brand_url: official product page if known with certainty, else "".
+- image_url: leave "" always.
+- match: #1 → 88–98, #2 → 78–90, #3 → 70–85.
+- strengths: 3 user-relevant bullets — practical benefits, not spec recitation.
+- tradeoffs: 2 honest limitations specific to this user's stated priorities.
+- reasoning: 2 crisp sentences — why this exact model for this exact user.
+- Specs must include all keys: ${specKeys.join(', ')}.${opts.rulesExtra ? '\n' + opts.rulesExtra : ''}`;
   };
 
   const defaultSanitize = (raw: any, idx: number): ProductRecommendation => {
@@ -235,16 +243,16 @@ ${ctx}
     for (const k of specKeys) specs[k] = String(raw.specs?.[k] ?? '');
 
     return {
-      id:          raw.id          ?? `rec_${idx + 1}`,
-      name:        String(raw.name        ?? ''),
-      brand:       String(raw.brand       ?? '').toUpperCase(),
-      price_usd:   Number(raw.price_usd   ?? 0),
+      id: raw.id ?? `rec_${idx + 1}`,
+      name: String(raw.name ?? ''),
+      brand: String(raw.brand ?? '').toUpperCase(),
+      price_usd: Number(raw.price_usd ?? 0),
       price_local: Number(raw.price_local ?? 0),
-      currency:    String(raw.currency    ?? 'USD'),
-      match:       Math.min(99, Math.max(60, Number(raw.match ?? 85))),
-      image_url:   cleanImg,
-      amazon_url:  String(raw.amazon_url ?? ''),
-      brand_url:   String(raw.brand_url ?? ''),
+      currency: String(raw.currency ?? 'USD'),
+      match: Math.min(99, Math.max(60, Number(raw.match ?? 85))),
+      image_url: cleanImg,
+      amazon_url: String(raw.amazon_url ?? ''),
+      brand_url: String(raw.brand_url ?? ''),
       specs,
       strengths: (Array.isArray(raw.strengths) ? raw.strengths : []).slice(0, 3).map(String),
       tradeoffs: (Array.isArray(raw.tradeoffs) ? raw.tradeoffs : []).slice(0, 2).map(String),
@@ -268,9 +276,9 @@ ${ctx}
     buildSearchQuery: (answers, locale) => {
       const budget = answers['budget'] ?? null;
       const rate = locale.rate ?? 1;
-      if (!budget) return `${opts.searchKeyword} 2025`;
+      if (!budget) return `${opts.searchKeyword} 2026`;
       const usd = Math.round(budget / Math.max(rate, 0.01));
-      return `${opts.searchKeyword} 2025 under $${usd.toLocaleString()}`;
+      return `${opts.searchKeyword} 2026 under $${usd.toLocaleString()}`;
     },
     sanitize: opts.sanitize ?? defaultSanitize,
     fallback: opts.fallback,

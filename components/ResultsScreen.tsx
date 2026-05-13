@@ -97,19 +97,30 @@ function PhonePlaceholder({ phone, size }: { phone: ProductResult; size: string 
 }
 
 function PhoneImage({ phone, rank, size = 'hero' }: { phone: ProductResult; rank: number; size?: string }) {
+  const [imageUrl, setImageUrl] = useState(phone.image_url || '');
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const showImg = phone.image_url && !failed;
+
+  useEffect(() => {
+    if (imageUrl || !phone.name) return;
+    const q = encodeURIComponent(`${phone.brand} ${phone.name}`);
+    fetch(`/api/product-image?q=${q}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.url) { setImageUrl(d.url); setFailed(false); } })
+      .catch(() => {});
+  }, [phone.name, phone.brand, imageUrl]);
+
+  const showImg = imageUrl && !failed;
 
   return (
     <div className={`phone-img-wrap ${size}`} data-rank={String(rank).padStart(2, '0')}>
       {showImg ? (
         <img
-          src={phone.image_url}
+          src={imageUrl}
           alt={phone.name}
           className={loaded ? 'loaded' : ''}
           onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onError={() => { setFailed(true); setImageUrl(''); }}
         />
       ) : (
         <PhonePlaceholder phone={phone} size={size} />
@@ -219,12 +230,18 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
   T: I18nStrings;
   product: ProductTypeConfig;
 }) {
-  const [expandedAlt, setExpandedAlt] = useState<number | null>(null);
+  const [expandedAlts, setExpandedAlts] = useState<Set<number>>(new Set());
   const [modal, setModal] = useState<{ phone: ProductResult; rank: number } | null>(null);
   const [shimmer, setShimmer] = useState(true);
 
+  const toggleAlt = (i: number) => setExpandedAlts(prev => {
+    const next = new Set(prev);
+    if (next.has(i)) next.delete(i); else next.add(i);
+    return next;
+  });
+
   useEffect(() => {
-    const t = setTimeout(() => setShimmer(false), 1400);
+    const t = setTimeout(() => setShimmer(false), 500);
     return () => clearTimeout(t);
   }, []);
 
@@ -331,7 +348,7 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
           <div className="alts-grid">
             {alts.map((p, i) => {
               const rank = i + 2;
-              const open = expandedAlt === i;
+              const open = expandedAlts.has(i);
               return (
                 <div className={`alt-card${open ? ' expanded' : ''}`} key={p.id || i}>
 
@@ -359,7 +376,7 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
 
                   <button
                     className="alt-expand-row"
-                    onClick={() => setExpandedAlt(open ? null : i)}
+                    onClick={() => toggleAlt(i)}
                     aria-expanded={open}
                   >
                     <span>{open ? 'Hide details' : 'See specs & more'}</span>

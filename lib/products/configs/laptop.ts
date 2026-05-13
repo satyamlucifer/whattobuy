@@ -69,10 +69,10 @@ export const laptopConfig = defineProduct({
   ],
   topPicks: {
     default: [
-      { initial: 'M', color: '#1d1d1f', name: 'MacBook Air M4', tag: 'Ultraportable' },
-      { initial: 'X', color: '#dc2626', name: 'ThinkPad X1 Carbon', tag: 'Business' },
-      { initial: 'R', color: '#16a34a', name: 'Razer Blade 16', tag: 'Gaming' },
-      { initial: 'F', color: '#0ea5e9', name: 'Framework 13', tag: 'Modular' },
+      { initial: 'M', color: '#1d1d1f', name: 'MacBook Air M4', tag: 'Best Overall', why: 'All-day battery + M4 performance, no fan', price: '$1,099' },
+      { initial: 'X', color: '#dc2626', name: 'ThinkPad X1 Carbon', tag: 'Best Business', why: 'Military-grade, lightest full-featured laptop', price: '$1,399' },
+      { initial: 'R', color: '#16a34a', name: 'Razer Blade 16', tag: 'Best Gaming', why: 'RTX 4080 + OLED in a slim chassis', price: '$2,799' },
+      { initial: 'F', color: '#0ea5e9', name: 'Framework 13', tag: 'Best Value', why: 'Modular & repairable. Upgradeable forever', price: '$849' },
     ],
   },
   faqs: {

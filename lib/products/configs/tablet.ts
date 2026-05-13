@@ -48,11 +48,11 @@ export const tabletConfig = defineProduct({
     cardsQuestion({
       id: 'size', overline: '04 — Size',
       title: ['How ', ['big', 'em'], ' should it be?'],
-      sub: 'Smaller = pocketable. Larger = laptop-class.',
+      sub: 'Smaller = more portable. Larger = closer to a laptop.',
       options: [
-        { v: 'mini', title: '8–9"', sub: 'One-hand reading.', meta: 'MINI' },
-        { v: 'mid',  title: '10–11"', sub: 'The popular middle.', meta: 'STANDARD' },
-        { v: 'pro',  title: '12–13"+', sub: 'Drawing & work.', meta: 'PRO' },
+        { v: 'mini', title: 'Small', sub: '8–9". Light, one-hand friendly.', meta: '8 – 9"' },
+        { v: 'mid',  title: 'Standard', sub: '10–11". Most popular size.', meta: '10 – 11"' },
+        { v: 'pro',  title: 'Large', sub: '12–13". Drawing & work.', meta: '12" AND UP' },
       ],
     }),
     priorityQuestion({ options: [

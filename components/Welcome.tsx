@@ -196,17 +196,30 @@ export default function Welcome({ name, setName, onStart, onStartWithBudget, T, 
 
       {editorPicks.length > 0 && (
         <section className="home-section reveal" style={{ animationDelay: '110ms' }}>
-          <h2 className="home-section-h2">Top {product.pluralLabel.toLowerCase()} to buy in 2026</h2>
-          <p className="home-section-sub">Editor picks our team rates right now.</p>
-          <div className="home-toppicks-grid">
+          <div className="ep-section-head">
+            <div>
+              <h2 className="home-section-h2">Best {product.pluralLabel.toLowerCase()} to buy in 2026</h2>
+              <p className="home-section-sub">Hand-picked by our editors — updated for today&apos;s market.</p>
+            </div>
+            <button className="ep-start-cta" onClick={onStart}>
+              Get my match <span className="arr">→</span>
+            </button>
+          </div>
+          <div className="ep-list">
             {editorPicks.map((pick, i) => (
-              <div className="toppick-card" key={i}>
-                <div className="toppick-avatar" style={{ background: pick.color }}>{pick.initial}</div>
-                <div className="toppick-info">
-                  {pick.tag && <span className="toppick-tag">{pick.tag}</span>}
-                  <div className="toppick-name">{pick.name}</div>
-                </div>
-              </div>
+              <button className="ep-item" key={i} onClick={onStart}>
+                <span className="ep-rank">{String(i + 1).padStart(2, '0')}</span>
+                <span className="ep-avatar" style={{ background: pick.color }}>{pick.initial}</span>
+                <span className="ep-body">
+                  <span className="ep-name">{pick.name}</span>
+                  {pick.why && <span className="ep-why">{pick.why}</span>}
+                </span>
+                <span className="ep-right">
+                  {pick.tag && <span className="ep-tag">{pick.tag}</span>}
+                  {pick.price && <span className="ep-price">{pick.price}</span>}
+                </span>
+                <span className="ep-arr">→</span>
+              </button>
             ))}
           </div>
         </section>
