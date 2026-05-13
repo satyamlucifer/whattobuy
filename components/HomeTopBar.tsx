@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { productsByCategory } from '@/lib/products';
 import { getStoredTheme, saveTheme, applyTheme, type Theme } from '@/lib/theme';
+import GlobalSearch from './GlobalSearch';
 
 function HomeDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const groups = productsByCategory();
@@ -85,6 +86,8 @@ export default function HomeTopBar() {
           </Link>
           <span className="home-topbar-pill">Product finder</span>
         </div>
+
+        <GlobalSearch />
 
         <div className="meta">
           <button

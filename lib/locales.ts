@@ -40,7 +40,7 @@ export const LOCALES: Record<string, Locale> = {
       { at: 60000, name: 'Premium', sub: 'Flagship-grade specs' },
       { at: 120000, name: 'Flagship', sub: 'No compromises' },
     ],
-    ticks: ['12k', '30k', '60k', '1L', '2L+'],
+    ticks: ['12k', '59k', '1.1L', '1.5L', '2L+'],
     rate: 83,
     decimals: 0,
   },

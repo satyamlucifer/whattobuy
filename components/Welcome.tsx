@@ -112,6 +112,7 @@ export default function Welcome({ name, setName, onStart, onStartWithBudget, T, 
   const editorPicks: EditorPick[] = product.topPicks?.[locale?.code] ?? product.topPicks?.default ?? [];
 
   return (
+    <div className="welcome-layout">
     <main className="home">
 
       <section className="home-hero reveal" aria-labelledby="hero-heading">
@@ -275,5 +276,13 @@ export default function Welcome({ name, setName, onStart, onStartWithBudget, T, 
       <AdSlot slot="home-footer" />
 
     </main>
+
+    <aside className="welcome-sidebar" aria-label="Sponsored">
+      <div className="welcome-sidebar-inner">
+        <AdSlot slot="sidebar-top" />
+        <AdSlot slot="sidebar-mid" style={{ marginTop: 24 }} />
+      </div>
+    </aside>
+    </div>
   );
 }

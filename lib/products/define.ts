@@ -228,7 +228,7 @@ ${ctx}
 - PRICING: price_usd = current street price USD. price_local = price in ${locale.currency} (rate ≈ 1 USD = ${rate.toFixed(0)} ${locale.currency}). Use search context prices where available.
 - amazon_url: https://www.amazon.${amazonTld}/s?k={url-encoded model name}.
 - brand_url: official product page if known with certainty, else "".
-- image_url: leave "" always.
+- image_url: direct product image URL (.jpg/.png/.webp) from brand website or GSMArena. Must end in .jpg, .png, .jpeg, or .webp. If unknown, use "".
 - match: #1 → 88–98, #2 → 78–90, #3 → 70–85.
 - strengths: 3 user-relevant bullets — practical benefits, not spec recitation.
 - tradeoffs: 2 honest limitations specific to this user's stated priorities.
@@ -236,9 +236,18 @@ ${ctx}
 - Specs must include all keys: ${specKeys.join(', ')}.${opts.rulesExtra ? '\n' + opts.rulesExtra : ''}`;
   };
 
+  const GOOD_IMG_DOMAINS = ['fdn.gsmarena.com', 'cdn.mos.cms', 'images.samsung.com', 'www.apple.com', 'm.media-amazon.com', 'i01.appmifile.com', 'image.oneplus.net', 'oasis.opstatics.com'];
+  const BAD_IMG_DOMAINS = ['googleusercontent.com', 'gstatic.com', 'wikimedia.org', 'fbcdn.net'];
+  function isValidImg(url: string): boolean {
+    if (!url || !url.startsWith('https://')) return false;
+    if (BAD_IMG_DOMAINS.some(d => url.includes(d))) return false;
+    if (!/\.(jpg|jpeg|png|webp)(\?|$)/i.test(url) && !GOOD_IMG_DOMAINS.some(d => url.includes(d))) return false;
+    return true;
+  }
+
   const defaultSanitize = (raw: any, idx: number): ProductRecommendation => {
     const img = String(raw.image_url ?? '');
-    const cleanImg = /googleusercontent\.com/i.test(img) ? '' : img;
+    const cleanImg = isValidImg(img) ? img : '';
     const specs: Record<string, string> = {};
     for (const k of specKeys) specs[k] = String(raw.specs?.[k] ?? '');
 
