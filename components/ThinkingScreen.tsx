@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { I18nStrings } from '@/lib/i18n';
 import type { ProductTypeConfig } from '@/lib/products';
 
-export default function ThinkingScreen({ name, onDone, T, phonesReady, product, durationMs = 3500 }: {
+export default function ThinkingScreen({ name, onDone, T, phonesReady, product, durationMs = 22000 }: {
   name: string;
   onDone?: () => void;
   T: I18nStrings;
@@ -26,20 +26,39 @@ export default function ThinkingScreen({ name, onDone, T, phonesReady, product, 
 
   const [active, setActive] = useState(0);
   const [animDone, setAnimDone] = useState(false);
+  const timerIds = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // Main animation: divide durationMs equally across steps
   useEffect(() => {
     const per = durationMs / steps.length;
-    const ids: ReturnType<typeof setTimeout>[] = [];
+    timerIds.current.forEach(clearTimeout);
+    timerIds.current = [];
+
     for (let i = 1; i < steps.length; i++) {
-      ids.push(setTimeout(() => setActive(i), i * per));
+      timerIds.current.push(setTimeout(() => setActive(i), i * per));
     }
-    ids.push(setTimeout(() => {
+    timerIds.current.push(setTimeout(() => {
       setAnimDone(true);
       onDone?.();
     }, durationMs));
-    return () => ids.forEach(clearTimeout);
+
+    return () => timerIds.current.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Fast-forward: if API returns before animation ends, jump to last step then finish
+  useEffect(() => {
+    if (!phonesReady || animDone) return;
+    timerIds.current.forEach(clearTimeout);
+    timerIds.current = [];
+    setActive(steps.length - 1);
+    const id = setTimeout(() => {
+      setAnimDone(true);
+      onDone?.();
+    }, 1400);
+    timerIds.current.push(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phonesReady]);
 
   return (
     <div className="thinking reveal">

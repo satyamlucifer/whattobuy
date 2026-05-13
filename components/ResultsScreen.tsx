@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Locale } from '@/lib/locales';
 import { I18nStrings } from '@/lib/i18n';
 import type { ProductTypeConfig } from '@/lib/products';
+import AdSlot from './AdSlot';
 
 interface ProductResult {
   id?: string;
@@ -272,6 +273,7 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
   const alts = phones.slice(1, 3);
 
   return (
+    <div className="results-with-sidebar">
     <div className="canvas results-canvas">
       {modal && (
         <PhoneModal
@@ -410,6 +412,14 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
           </div>
         </div>
       )}
+    </div>
+
+    <aside className="page-sidebar">
+      <div className="page-sidebar-inner">
+        <AdSlot slot="sidebar-top" />
+        <AdSlot slot="sidebar-mid" style={{ marginTop: 24 }} />
+      </div>
+    </aside>
     </div>
   );
 }

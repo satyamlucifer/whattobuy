@@ -2359,29 +2359,6 @@ body {
   padding: 14px 16px 8px;
 }
 
-.gs-trends {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 16px 12px;
-  border-bottom: 1px solid var(--rule);
-}
-.gs-trend-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--paper-deep);
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font: inherit;
-  font-size: 13px;
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease;
-  white-space: nowrap;
-}
-.gs-trend-chip:hover { border-color: var(--ink-soft); color: var(--ink); }
 
 .gs-list { display: flex; flex-direction: column; }
 .gs-item {
@@ -2568,4 +2545,36 @@ body {
 /* Thinking screen: fix headline on mobile */
 @media (max-width: 480px) {
   .thinking h2 { font-size: 40px; }
+}
+
+/* ===================================================================
+   SHARED PAGE SIDEBAR LAYOUT (home directory + results)
+   =================================================================== */
+.page-sidebar-layout,
+.results-with-sidebar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+}
+.page-sidebar-main,
+.results-with-sidebar > .canvas {
+  flex: 1;
+  min-width: 0;
+}
+.page-sidebar,
+.results-sidebar {
+  width: 308px;
+  flex-shrink: 0;
+  padding: 32px 0 32px 24px;
+}
+.page-sidebar-inner,
+.results-sidebar-inner,
+.welcome-sidebar-inner {
+  position: sticky;
+  top: 80px;
+}
+@media (max-width: 1100px) {
+  .page-sidebar,
+  .results-sidebar { display: none; }
 }

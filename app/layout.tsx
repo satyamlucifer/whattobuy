@@ -67,10 +67,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Theme: prevent FOUC */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('wtb-theme');if(t==='midnight')document.documentElement.setAttribute('data-theme','midnight')}catch(e){}` }} />
-        {/* Google AdSense — replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID after approval */}
-        {/* <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossOrigin="anonymous" /> */}
-        {/* Ad slot configuration — fill in after AdSense approval */}
-        {/* <script dangerouslySetInnerHTML={{ __html: `window.WTB_ADS={client:"ca-pub-XXXXXXXXXXXXXXXX",slots:{"home-top":"SLOT_ID_1","home-mid":"SLOT_ID_2","home-footer":"SLOT_ID_3","sidebar-top":"SLOT_ID_4","sidebar-mid":"SLOT_ID_5"}}` }} /> */}
+        {/* Google AdSense */}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9043155853342880" crossOrigin="anonymous" />
+        {/* Ad slot configuration — add slot IDs from your AdSense dashboard once ad units are created */}
+        {/* <script dangerouslySetInnerHTML={{ __html: `window.WTB_ADS={client:"ca-pub-9043155853342880",slots:{"home-top":"SLOT_ID_1","home-mid":"SLOT_ID_2","home-footer":"SLOT_ID_3","sidebar-top":"SLOT_ID_4","sidebar-mid":"SLOT_ID_5"}}` }} /> */}
         {/* JSON-LD structured data */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           '@context': 'https://schema.org',
