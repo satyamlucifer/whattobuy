@@ -44,7 +44,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100vw; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -69,6 +69,8 @@ body {
     "center"
     "bottombar";
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .topbar    { grid-area: topbar; }
@@ -96,6 +98,11 @@ body {
   align-items: center;
   gap: 16px;
   min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.topbar .meta {
+  flex-shrink: 0;
 }
 
 /* Hamburger */
@@ -234,13 +241,18 @@ body {
   font-size: 14px;
   flex-shrink: 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .home-topbar-nav a:nth-child(n+3) { display: none; }
 }
-@media (max-width: 520px) {
+@media (max-width: 700px) {
   .home-topbar-nav { display: none; }
   .home-topbar-pill { display: none; }
-  .product-crumb { max-width: 124px; }
+}
+@media (max-width: 520px) {
+  .product-crumb { max-width: 120px; }
+}
+@media (max-width: 380px) {
+  .product-crumb { display: none; }
 }
 /* Legacy locale-static (still referenced by old code paths) */
 .locale-static {
@@ -2579,6 +2591,10 @@ body {
   .results-sidebar { display: none; }
 }
 
+/* ── AdSlot base styles ──────────────────────────────────────────────────── */
+.ad-slot { min-height: 0; overflow: hidden; }
+.ad-slot .adsbygoogle { min-width: 0; }
+
 /* ── Share button ─────────────────────────────────────────────────────────── */
 .btn-share {
   display: inline-flex;
@@ -2602,3 +2618,191 @@ body {
   border-color: var(--accent-soft);
 }
 .btn-share:active { opacity: 0.8; }
+
+
+/* ===================================================================
+   COMPREHENSIVE MOBILE / RESPONSIVE OVERHAUL
+   All fixes below are additive — they work alongside the targeted
+   rules already in each component section above.
+   =================================================================== */
+
+/* ── GlobalSearch: hide earlier, flex properly ──────────────────────────── */
+@media (max-width: 480px) {
+  .global-search { display: none; }
+}
+
+/* ── Topbar: reduce gap on small screens ───────────────────────────────── */
+@media (max-width: 480px) {
+  .topbar { padding: 0 12px; }
+  .topbar-left { gap: 10px; }
+  .topbar .meta { gap: 8px; }
+  .theme-toggle { padding: 4px 9px; font-size: 12px; }
+}
+
+/* ── Center: safe-guard containment ────────────────────────────────────── */
+.center { overflow-x: hidden; }
+.welcome-layout { overflow-x: hidden; }
+.welcome-layout .home { overflow-x: hidden; }
+
+/* ── Step cards: prevent text from ever overflowing ────────────────────── */
+.home-step-card { overflow: hidden; word-break: break-word; }
+.home-step-title { overflow-wrap: break-word; }
+.home-step-body { overflow-wrap: break-word; }
+
+/* ── Toward-Away chips: stack on mobile ─────────────────────────────────── */
+@media (max-width: 640px) {
+  .ta-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .ta-divider { display: none; }
+}
+
+/* ── Hero card: hide image column on smallest screens ─────────────────── */
+@media (max-width: 500px) {
+  .hero-img-col { display: none; }
+  .hero-name { font-size: 28px; }
+  .hero-price { font-size: 26px; }
+  .hero-reasoning { font-size: 13px; }
+}
+
+/* ── Hero actions: stack vertically ─────────────────────────────────────── */
+@media (max-width: 500px) {
+  .hero-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .hero-actions-row .buy-buttons { flex-direction: column; gap: 8px; }
+  .buy-btn { justify-content: center; text-align: center; }
+  .btn-share { justify-content: center; }
+  .btn-detail { align-self: flex-start; }
+}
+
+/* ── Spec grid: single column on small screens ──────────────────────────── */
+@media (max-width: 540px) {
+  .spec-grid { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 380px) {
+  .spec-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ── Pros/cons: stack on mobile ─────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .proscons-compact { flex-direction: column !important; gap: 16px; }
+}
+
+/* ── Alt cards: 1-col grid on mobile ───────────────────────────────────── */
+@media (max-width: 560px) {
+  .alts-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Shimmer: fix inline fixed widths on mobile ─────────────────────────── */
+@media (max-width: 540px) {
+  .shimmer-hero { flex-direction: column; }
+  .shimmer-hero > div:first-child { width: 100% !important; height: 200px !important; }
+}
+
+/* ── Budget cards: 1-col on very small screens ──────────────────────────── */
+@media (max-width: 420px) {
+  .home-budget-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ── Editor picks: hide price/tag on mobile ─────────────────────────────── */
+@media (max-width: 520px) {
+  .ep-right { display: none; }
+  .ep-section-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+
+/* ── Banner: smaller text on mobile ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .home-cta-banner { padding: 40px 20px; text-align: center; }
+  .banner-h { font-size: clamp(22px, 6vw, 36px); }
+  .banner-sub { font-size: 14px; }
+}
+
+/* ── FAQ: readable on small screens ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .faq-q { font-size: 14px; }
+  .faq-a { font-size: 14px; }
+  .faq-item { padding: 16px 0; }
+}
+
+/* ── Trust grid: 1-col earlier ──────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .home-trust-grid { grid-template-columns: 1fr; }
+  .home-trust-card { padding: 18px; gap: 12px; }
+}
+
+/* ── Stats strip: smaller numbers on very small screens ─────────────────── */
+@media (max-width: 360px) {
+  .hss-num { font-size: 28px; }
+  .hss-bold, .hss-sub { font-size: 12px; }
+}
+
+/* ── Results head: remove padding bleed ─────────────────────────────────── */
+@media (max-width: 480px) {
+  .results-head h2 { font-size: 28px; line-height: 1.1; }
+}
+
+/* ── Canvas: reduce padding on mobile ──────────────────────────────────── */
+@media (max-width: 600px) {
+  .canvas { padding-top: 16px !important; }
+}
+
+/* ── Quiz area: tighter spacing on small screens ────────────────────────── */
+@media (max-width: 380px) {
+  .qarea { gap: 16px; padding-top: 16px; }
+  .q-title { font-size: 24px !important; }
+  .chip { padding: 9px 12px; font-size: 12px; }
+}
+
+/* ── Thinking screen: tighter on small screens ──────────────────────────── */
+@media (max-width: 380px) {
+  .thinking h2 { font-size: 32px; }
+  .thinking { gap: 20px; }
+}
+
+/* ── Home hero: better mobile spacing ───────────────────────────────────── */
+@media (max-width: 480px) {
+  .home-hero { padding: 36px 0 32px; }
+  .home-pill { font-size: 12px; padding: 4px 12px; }
+}
+
+/* ── Home section sub: no max-width on mobile ───────────────────────────── */
+@media (max-width: 480px) {
+  .home-section-sub { max-width: 100%; }
+  .home-section-h2 { font-size: clamp(22px, 5.5vw, 38px); }
+}
+
+/* ── Bottom bar: wrap nicely on mobile ──────────────────────────────────── */
+@media (max-width: 520px) {
+  .bottombar { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; }
+  .bottombar .footer-ad { margin-left: 0; }
+  .bottombar .credits { gap: 16px; }
+}
+
+/* ── Home directory hero: better mobile spacing ─────────────────────────── */
+@media (max-width: 480px) {
+  .home-directory-hero { padding: 36px 0 28px; }
+  .home-directory-hero .home-lede { margin-bottom: 0; }
+}
+
+/* ── Quiz start: tighter on mobile ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .quiz-start { padding: 32px 0 48px; }
+  .qs-heading { font-size: clamp(26px, 7vw, 44px); }
+  .qs-lede { font-size: 14px; }
+}
+
+/* ── Match meter: constrain on mobile ───────────────────────────────────── */
+@media (max-width: 480px) {
+  .match-meter { max-width: 100%; }
+  .hero-price-row { flex-wrap: wrap; gap: 12px; }
+}
+
+/* ── Section heading h2: no overflow ───────────────────────────────────── */
+.home-section-h2, .home-h1, .qs-heading, .hero-name, .banner-h {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}

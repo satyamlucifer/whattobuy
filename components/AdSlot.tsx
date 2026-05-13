@@ -9,21 +9,23 @@ declare global {
   }
 }
 
+const PUBLISHER_ID = 'ca-pub-9043155853342880';
+
 export default function AdSlot({ slot, className = '', style = {} }: { slot: string; className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
+  const pushed = useRef(false);
 
   const adConfig = typeof window !== 'undefined' ? window.WTB_ADS : undefined;
-  const adClient = adConfig?.client;
+  const adClient = adConfig?.client ?? PUBLISHER_ID;
   const adSlotId  = adConfig?.slots?.[slot];
 
   useEffect(() => {
-    if (!adClient || !adSlotId || !ref.current) return;
+    if (!ref.current || pushed.current) return;
+    pushed.current = true;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (_) {}
-  }, [adClient, adSlotId]);
-
-  if (!adClient || !adSlotId) return null;
+  }, []);
 
   return (
     <div
@@ -32,14 +34,11 @@ export default function AdSlot({ slot, className = '', style = {} }: { slot: str
       style={style}
       aria-label="Advertisement"
     >
-      <div className="ad-slot-label">Advertisement</div>
       <ins
         className="adsbygoogle"
         style={{ display: 'block' }}
         data-ad-client={adClient}
-        data-ad-slot={adSlotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        {...(adSlotId ? { 'data-ad-slot': adSlotId } : { 'data-ad-format': 'auto', 'data-full-width-responsive': 'true' })}
       />
     </div>
   );
