@@ -1,5 +1,5 @@
 import { getProductType, ProductInput, ProductRecommendation, ProductTypeConfig } from './products';
-import { getProvider, ProviderName } from './ai';
+import { getProviderChain, ProviderName } from './ai';
 import { googleSearchMulti } from './search';
 
 export interface RecommendArgs {
@@ -10,14 +10,16 @@ export interface RecommendArgs {
 
 export interface RecommendResult {
   productType: string;
-  provider: ProviderName;
+  provider: ProviderName | 'fallback';
   recommendations: ProductRecommendation[];
+  fromFallback?: boolean;
 }
 
+// Status codes where trying the next provider makes sense
+const RETRYABLE = new Set([429, 503, 529, 500]);
+
 function sanitizeAll(type: ProductTypeConfig, raw: unknown): ProductRecommendation[] {
-  if (!Array.isArray(raw)) {
-    throw new Error('AI response was not an array');
-  }
+  if (!Array.isArray(raw)) throw new Error('AI response was not an array');
   const sanitize = type.sanitize ?? defaultSanitize;
   return raw
     .filter((r: any) => r && r.name)
@@ -45,25 +47,41 @@ function defaultSanitize(raw: any, idx: number): ProductRecommendation {
 
 export async function recommend(args: RecommendArgs): Promise<RecommendResult> {
   const type = getProductType(args.productType);
-  const provider = getProvider(args.provider);
   const { answers, locale } = args.input;
 
-  // Multi-angle parallel search — reviews + prices, with 2.5s hard cap each
+  // Parallel live search: reviews + prices (2.5s cap each)
   const baseQuery = type.buildSearchQuery(answers, locale) ?? `best ${type.label} 2026`;
-  const countryStr = locale.country || '';
-  const reviewQuery = `${baseQuery} expert review rating 2026`;
-  const priceQuery  = `${baseQuery} price buy ${countryStr} 2026`;
-  const searchContext = await googleSearchMulti([reviewQuery, priceQuery]);
+  const country = locale.country || '';
+  const searchContext = await googleSearchMulti([
+    `${baseQuery} expert review rating 2026`,
+    `${baseQuery} price buy ${country} 2026`,
+  ]);
 
   const prompt = type.buildPrompt({ ...args.input, searchContext: searchContext ?? undefined });
-  const raw = await provider.generate({ prompt, schema: type.responseSchema });
-  const recommendations = sanitizeAll(type, raw);
 
-  return { productType: type.id, provider: provider.name, recommendations };
+  // Try each configured provider in order; retry only on rate-limit / overload
+  const chain = getProviderChain(args.provider);
+  let lastError: Error = new Error('No AI provider is configured');
+
+  for (const provider of chain) {
+    try {
+      const raw = await provider.generate({ prompt, schema: type.responseSchema });
+      const recommendations = sanitizeAll(type, raw);
+      return { productType: type.id, provider: provider.name, recommendations };
+    } catch (err: any) {
+      lastError = err;
+      const status = Number(err.status ?? err.statusCode ?? 0);
+      console.warn(`[recommend] ${provider.name} failed (${status}): ${err.message}`);
+      if (!RETRYABLE.has(status)) break; // hard/parse error — don't try next provider
+    }
+  }
+
+  throw lastError;
 }
 
+// Static catalog fallback — always works, used when all AI providers fail
 export function fallbackRecommendations(args: RecommendArgs): RecommendResult {
   const type = getProductType(args.productType);
-  const recs = type.fallback ? type.fallback(args.input) : [];
-  return { productType: type.id, provider: 'gemini', recommendations: recs };
+  const recs = type.fallback ? (type.fallback(args.input) as ProductRecommendation[]) : [];
+  return { productType: type.id, provider: 'fallback', recommendations: recs, fromFallback: true };
 }

@@ -3,7 +3,7 @@ export const maxDuration = 60;
 
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { recommend } from '@/lib/recommend';
+import { recommend, fallbackRecommendations } from '@/lib/recommend';
 import { cacheGet, cacheSet } from '@/lib/cache';
 import { DEFAULT_PRODUCT_TYPE } from '@/lib/products';
 import { ProviderName } from '@/lib/ai';
@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       }))
       .digest('hex');
 
+    // 1. Check cache first
     const cached = await cacheGet<any>(cacheKey);
     if (cached) {
       return NextResponse.json({
@@ -39,32 +40,49 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const result = await recommend({
-      productType,
-      provider: provider as ProviderName | undefined,
-      input: { answers, name: name || 'User', locale },
-    });
+    // 2. Try AI (all configured providers in fallback chain)
+    let result;
+    let usedFallback = false;
+    try {
+      result = await recommend({
+        productType,
+        provider: provider as ProviderName | undefined,
+        input: { answers, name: name || 'User', locale },
+      });
+    } catch (aiErr: any) {
+      console.error('[recommend] All AI providers failed:', aiErr.message);
+      // 3. Static catalog fallback — always returns usable data
+      result = fallbackRecommendations({
+        productType,
+        input: { answers, name: name || 'User', locale },
+      });
+      usedFallback = true;
+    }
 
     const payload = {
       productType: result.productType,
       recommendations: result.recommendations,
-      _meta: { provider: result.provider, cached: false, ms: Date.now() - started },
+      _meta: {
+        provider: result.provider,
+        cached: false,
+        fallback: usedFallback,
+        ms: Date.now() - started,
+      },
     };
-    await cacheSet(cacheKey, payload, 60 * 60 * 24);
-    return NextResponse.json(payload);
-  } catch (err: any) {
-    console.error('[recommend] error:', err.message, err.status ? { status: err.status } : '');
-    if (err.rawText) console.error('[recommend] rawText:', err.rawText);
-    if (err.status === 429) {
-      const retryAfter = err.errorDetails?.find((d: any) => d['@type']?.endsWith('RetryInfo'))?.retryDelay ?? '30s';
-      return NextResponse.json(
-        { error: 'AI provider rate-limited. Please retry shortly.', retryAfter, _meta: { ms: Date.now() - started } },
-        { status: 503 }
-      );
+
+    // Only cache AI results, not static fallbacks
+    if (!usedFallback) {
+      await cacheSet(cacheKey, payload, 60 * 60 * 24);
     }
+
+    return NextResponse.json(payload);
+
+  } catch (err: any) {
+    console.error('[recommend] Unexpected error:', err.message);
+    // Last resort: attempt static fallback from body (may fail if body unparseable)
     return NextResponse.json(
-      { error: err.message || 'Internal error', _meta: { ms: Date.now() - started } },
-      { status: 500 }
+      { error: 'Service temporarily unavailable. Please try again.', _meta: { ms: Date.now() - started } },
+      { status: 503 }
     );
   }
 }

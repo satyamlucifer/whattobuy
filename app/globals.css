@@ -2578,3 +2578,27 @@ body {
   .page-sidebar,
   .results-sidebar { display: none; }
 }
+
+/* ── Share button ─────────────────────────────────────────────────────────── */
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.btn-share:hover {
+  background: var(--highlight);
+  color: var(--accent);
+  border-color: var(--accent-soft);
+}
+.btn-share:active { opacity: 0.8; }

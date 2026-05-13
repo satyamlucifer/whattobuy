@@ -34,4 +34,12 @@ export function listConfiguredProviders(): ProviderName[] {
   return (Object.keys(providers) as ProviderName[]).filter(n => providers[n].isConfigured());
 }
 
+// Returns all configured providers in priority order — used for retry chain
+export function getProviderChain(requested?: ProviderName): AIProvider[] {
+  const envDefault = (process.env.AI_PROVIDER as ProviderName) || 'gemini';
+  const first = requested || envDefault;
+  const order = [first, ...FALLBACK_ORDER.filter(p => p !== first)];
+  return order.map(p => providers[p]).filter(p => p?.isConfigured());
+}
+
 export type { ProviderName, AIProvider } from './types';

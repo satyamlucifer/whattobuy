@@ -1,0 +1,50 @@
+# WhatToBuy
+
+> AI-powered product finder for phones, laptops, TVs, and appliances. Free, no signup.
+> Answer 7 simple questions → get matched to the perfect product instantly.
+
+WhatToBuy (whattobuy.app) helps Indian buyers find the right tech product through a personalised 2-minute quiz. No spec-sheet jargon — just practical questions about how you use the device. Results include one hero pick plus two close alternates, with honest trade-offs and the reasoning behind every recommendation.
+
+## Pages
+
+- /: Home — directory of all 24+ product categories
+- /mobile: Smartphone / phone finder quiz
+- /laptop: Laptop finder quiz
+- /tablet: Tablet finder quiz
+- /tv: TV finder quiz
+- /earbuds: Wireless earbuds finder quiz
+- /headphones: Headphones finder quiz
+- /smartwatch: Smartwatch / wearable finder quiz
+- /camera: Camera finder quiz
+- /refrigerator: Refrigerator finder quiz
+- /washing-machine: Washing machine finder quiz
+- /air-conditioner: Air conditioner / AC finder quiz
+- /speaker: Bluetooth speaker finder quiz
+- /soundbar: Soundbar finder quiz
+- /monitor: Monitor finder quiz
+- /keyboard: Keyboard finder quiz
+- /mouse: Mouse finder quiz
+- /router: Wi-Fi router finder quiz
+- /printer: Printer finder quiz
+- /microwave: Microwave finder quiz
+- /air-purifier: Air purifier finder quiz
+- /vacuum: Vacuum cleaner finder quiz
+
+## How It Works
+
+1. User picks a product category
+2. Answers 6–7 plain-English questions (budget, use case, priorities, brand preferences)
+3. WhatToBuy cross-references live prices, expert reviews, and user priorities
+4. Returns 3 ranked recommendations with match %, specs, strengths, trade-offs, and buy links
+
+## Key Facts
+
+- Prices shown in local currency (INR for India, USD, GBP, etc.)
+- Buy links go to Amazon India / official brand stores
+- No paid rankings — ads are clearly labelled, separate from recommendations
+- Data refreshed daily via live search context
+- Free, no account required
+
+## About
+
+WhatToBuy was built for Indian buyers who want honest, personalised tech recommendations without reading 47 YouTube reviews. Every pick includes the *why* — not just specs.

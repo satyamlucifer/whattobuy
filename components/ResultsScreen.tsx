@@ -234,6 +234,7 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
   const [expandedAlts, setExpandedAlts] = useState<Set<number>>(new Set());
   const [modal, setModal] = useState<{ phone: ProductResult; rank: number } | null>(null);
   const [shimmer, setShimmer] = useState(true);
+  const [shared, setShared] = useState(false);
 
   const toggleAlt = (i: number) => setExpandedAlts(prev => {
     const next = new Set(prev);
@@ -245,6 +246,20 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
     const t = setTimeout(() => setShimmer(false), 500);
     return () => clearTimeout(t);
   }, []);
+
+  const shareResult = async (hero: ProductResult) => {
+    const url = `https://whattobuy.app/${product.id}`;
+    const text = `I found my perfect ${product.label.toLowerCase()} with WhatToBuy: ${hero.name} (${hero.match}% match)!\n\nTry it free →`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `My ${product.label} Match — WhatToBuy`, text, url });
+      } else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        setShared(true);
+        setTimeout(() => setShared(false), 2500);
+      }
+    } catch { /* user cancelled */ }
+  };
 
   if (shimmer) return <div className="canvas results-canvas"><ResultsShimmer /></div>;
 
@@ -338,6 +353,9 @@ export default function ResultsScreen({ name, phones, locale, onRestart, onRefin
             <BuyButtons phone={hero} locale={locale} />
             <button className="btn-detail" onClick={() => setModal({ phone: hero, rank: 1 })}>
               Full details →
+            </button>
+            <button className="btn-share" onClick={() => shareResult(hero)} title="Share your match">
+              {shared ? '✓ Copied!' : '↗ Share'}
             </button>
           </div>
         </div>
