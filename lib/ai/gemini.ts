@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { AIProvider, GenerateOptions } from './types';
 import { parseLooseJSON } from '../parse';
 
-const DEFAULT_MAX_OUTPUT_TOKENS = 8192;
+const DEFAULT_MAX_OUTPUT_TOKENS = 16384;
 
 export const geminiProvider: AIProvider = {
   name: 'gemini',
