@@ -101,7 +101,7 @@ export function detectLocale(): string {
     if (lang.endsWith('-au')) return 'AU';
     if (/^(de|fr|es|it|nl|pt|sv|da|fi|pl)/i.test(lang)) return 'EU';
   } catch (e) { /* */ }
-  return 'US';
+  return 'IN';
 }
 
 export function formatMoney(usd: number, loc: Locale): string {

@@ -17,7 +17,7 @@ type Stage = 'welcome' | 'quizstart' | 'quiz' | 'thinking' | 'results';
 
 export default function ProductFlow({ productId }: { productId: string }) {
   const product = getProductType(productId);
-  const [locale, setLocale] = useState<Locale>(LOCALES['US']);
+  const [locale, setLocale] = useState<Locale>(LOCALES['IN']);
   useEffect(() => { setLocale(LOCALES[detectLocale()]); }, []);
   useEffect(() => {
     const stored = getStoredTheme();
